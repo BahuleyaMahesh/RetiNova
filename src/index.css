@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-forest-950: #0b2219;
+  --color-forest-900: #0f2e22;
+  --color-forest-800: #163d2e;
+  --color-forest-700: #1f513d;
+  --color-forest-100: #d9ece3;
+  --color-forest-50: #eff6f2;
+
+  --color-surface-canvas: #f4f6f5;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f8faf9;
+  --color-border-hairline: #dfe5e2;
+  --color-border-strong: #c8d2cd;
+
+  --color-ink-primary: #1a2420;
+  --color-ink-secondary: #46544e;
+  --color-ink-muted: #66756e;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink-primary);
+    background-color: var(--color-surface-canvas);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

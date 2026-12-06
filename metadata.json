@@ -1,0 +1,6 @@
+{
+  "name": "RETINOVA",
+  "description": "Retinal fundus image processing and quantitative analysis platform with local browser-based measurements, visualizations, and PDF reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
