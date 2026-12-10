@@ -1,5 +1,7 @@
 # RETINOVA — Retinal Image Analysis Platform
 
+This repository preserves the browser-only platform at the root and also includes the separately trained-model application in [`trained-app/`](./trained-app/README.md). The trained app includes its FastAPI backend, EfficientNet-B0 checkpoint, evaluation artifacts, dashboard, and Windows launch scripts; its dataset and local environment are intentionally not included.
+
 RETINOVA is a client-side retinal fundus image processing and quantitative analysis platform built for academic research demonstration. All decoding, pixel manipulation, statistical calculations, interactive graphing, and PDF report generation run strictly inside the user's browser without any backend, database, cloud storage, or external API.
 
 > **Important Non-Diagnostic Notice:** RETINOVA does **not** use artificial intelligence, machine learning, convolutional neural networks (CNNs), or pretrained clinical models. It does **not** diagnose diabetic retinopathy, grade disease severity, or provide clinical recommendations.

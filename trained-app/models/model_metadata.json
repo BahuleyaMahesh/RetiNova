@@ -1,0 +1,51 @@
+{
+  "model_name": "RETINOVA EfficientNet-B0",
+  "version": "1.0",
+  "trained_model_available": true,
+  "architecture": "efficientnet_b0",
+  "num_classes": 5,
+  "class_names": {
+    "0": "No DR",
+    "1": "Mild NPDR",
+    "2": "Moderate NPDR",
+    "3": "Severe NPDR",
+    "4": "Proliferative DR"
+  },
+  "image_size": 256,
+  "training_date": "2026-12-10T01:03:29.619183",
+  "best_epoch": 26,
+  "best_val_loss": 0.6202307997506633,
+  "best_val_macro_f1": 0.6183157307985683,
+  "temperature": 0.669362485408783,
+  "evaluation": "outputs/evaluation/test_metrics.json",
+  "test_metrics": {
+    "accuracy": 0.7189631650750341,
+    "precision_macro": 0.5646084878084878,
+    "recall_macro": 0.5945389158493999,
+    "f1_macro": 0.5635376584389912,
+    "f1_weighted": 0.7220041676854426,
+    "quadratic_kappa": 0.7941576619435667,
+    "roc_auc_macro": 0.9100892890682802,
+    "test_samples": 733
+  },
+  "total_epochs_trained": 30,
+  "training_time_minutes": 142.45783592462539,
+  "device": "cuda",
+  "config": {
+    "model_name": "efficientnet_b0",
+    "image_size": 256,
+    "batch_size": 8,
+    "num_epochs": 30,
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "num_classes": 5,
+    "num_workers": 0,
+    "seed": 42,
+    "early_stopping_patience": 7,
+    "lr_scheduler_patience": 3,
+    "lr_scheduler_factor": 0.5,
+    "head_epochs": 5,
+    "imbalance_mode": "weighted_sampler",
+    "loss": "cross_entropy"
+  }
+}

@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="retinova-api-base" content="">
+    <title>RETINOVA - Diabetic Retinopathy Detection</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --primary-dark: #1976D2;
+            --secondary-color: #607D8B;
+            --success-color: #4CAF50;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
+            --background: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        [data-theme="dark"] {
+            --background: #121212;
+            --card-bg: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #333333;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --background: #121212;
+                --card-bg: #1e1e1e;
+                --text-primary: #ffffff;
+                --text-secondary: #b0b0b0;
+                --border-color: #333333;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 60px 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(33, 150, 243, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: rgba(33, 150, 243, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .upload-area h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: var(--secondary-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Image Preview */
+        .image-preview {
+            max-width: 100%;
+            border-radius: var(--radius);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* Prediction Results */
+        .prediction-result {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .severity-0 { background: #E8F5E9; color: #2E7D32; }
+        .severity-1 { background: #FFF3E0; color: #E65100; }
+        .severity-2 { background: #FFEBEE; color: #C62828; }
+        .severity-3 { background: #FCE4EC; color: #AD1457; }
+        .severity-4 { background: #F3E5F5; color: #6A1B9A; }
+
+        [data-theme="dark"] .severity-0 { background: #1B5E20; color: #E8F5E9; }
+        [data-theme="dark"] .severity-1 { background: #E65100; color: #FFF3E0; }
+        [data-theme="dark"] .severity-2 { background: #C62828; color: #FFEBEE; }
+        [data-theme="dark"] .severity-3 { background: #AD1457; color: #FCE4EC; }
+        [data-theme="dark"] .severity-4 { background: #6A1B9A; color: #F3E5F5; }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .severity-0 { background: #1B5E20; color: #E8F5E9; }
+            :root:not([data-theme="light"]) .severity-1 { background: #E65100; color: #FFF3E0; }
+            :root:not([prefers-color-scheme="light"]) .severity-2 { background: #C62828; color: #FFEBEE; }
+        }
+
+        .confidence-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Scores Table */
+        .scores-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .scores-table th, .scores-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .scores-table th {
+            background: rgba(33, 150, 243, 0.1);
+            font-weight: 600;
+        }
+
+        .score-bar {
+            height: 20px;
+            background: var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.5s ease;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-top: 15px;
+        }
+
+        /* Quality Metrics */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(33, 150, 243, 0.05);
+            border-radius: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Heatmap */
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            max-width: 200px;
+            margin: 20px auto;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-error {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .status-warning {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .status-info {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-area {
+                padding: 40px 20px;
+            }
+
+            .severity-badge {
+                font-size: 1.2rem;
+                padding: 12px 30px;
+            }
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>RETINOVA</h1>
+        <p>AI-Powered Diabetic Retinopathy Detection System</p>
+    </header>
+
+    <div class="container">
+        <!-- Status Messages -->
+        <div id="statusContainer"></div>
+
+        <!-- Upload Section -->
+        <div class="card upload-section">
+            <h2>Upload Retinal Fundus Image</h2>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">🔬</div>
+                <h3>Drop your image here or click to upload</h3>
+                <p>Supports JPG, JPEG, PNG formats</p>
+                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png">
+            </div>
+            <div id="imagePreviewContainer" class="hidden">
+                <div class="image-preview">
+                    <img id="imagePreview" src="" alt="Uploaded image preview">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="analyzeBtn" disabled>
+                        <span>Analyze Image</span>
+                    </button>
+                    <button class="btn btn-secondary" id="clearBtn">
+                        <span>Clear Image</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden">
+            <!-- Prediction Results -->
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Prediction Result</h2>
+                    <div id="predictionContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Analyzing image...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Class Probability Distribution</h2>
+                    <div id="scoresContent"></div>
+                </div>
+            </div>
+
+            <!-- Image Analysis -->
+            <div class="grid-3">
+                <div class="card">
+                    <h2>Image Quality Metrics</h2>
+                    <div id="qualityMetrics"></div>
+                </div>
+
+                <div class="card">
+                    <h2>RGB Channel Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="rgbChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Grayscale Histogram</h2>
+                    <div class="chart-container">
+                        <canvas id="grayscaleChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Heatmap -->
+            <div class="card">
+                <h2>Regional Brightness Heatmap</h2>
+                <div id="heatmapContent"></div>
+            </div>
+
+            <!-- Download Report -->
+            <div class="card">
+                <h2>Report Generation</h2>
+                <p style="margin-bottom: 15px; color: var(--text-secondary);">
+                    Download a comprehensive PDF report with all analysis results.
+                </p>
+                <div class="button-group">
+                    <button class="btn btn-success" id="downloadReportBtn">
+                        <span>Download PDF Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="disclaimer">
+                <strong>Research Use Only:</strong> This AI prediction is for research and educational purposes only.
+                It is not a medical diagnosis and should not be used for clinical decision-making.
+                Always consult a qualified ophthalmologist for proper diagnosis and treatment.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>RETINOVA v1.0 | Diabetic Retinopathy Detection System</p>
+        <p>Powered by EfficientNet-B0 | Trained on APTOS 2019 Dataset</p>
+        <p><a href="results.html" style="color: inherit;">View model results dashboard</a></p>
+    </footer>
+
+    <script>
+        // Configuration
+        const API_BASE = document.querySelector('meta[name="retinova-api-base"]')?.content ||
+            window.RETINOVA_API_BASE ||
+            (window.localStorage?.getItem('RETINOVA_API_BASE')) ||
+            'http://127.0.0.1:8000';
+
+        // State
+        let currentFile = null;
+        let currentPrediction = null;
+        let currentQuality = null;
+        let currentHistograms = null;
+        let currentModel = null;
+        let rgbChart = null;
+        let grayscaleChart = null;
+
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const statusContainer = document.getElementById('statusContainer');
+
+        // Chart colors
+        const chartColors = {
+            red: 'rgba(244, 67, 54, 0.8)',
+            green: 'rgba(76, 175, 80, 0.8)',
+            blue: 'rgba(33, 150, 243, 0.8)',
+            gray: 'rgba(158, 158, 158, 0.8)'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', checkModelStatus);
+
+        // Upload Area Events
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+        analyzeBtn.addEventListener('click', analyzeImage);
+        clearBtn.addEventListener('click', clearImage);
+        document.getElementById('downloadReportBtn').addEventListener('click', downloadReport);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFile(file) {
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+            if (!validTypes.includes(file.type)) {
+                showStatus('Invalid file type. Please upload JPG or PNG images.', 'error');
+                return;
+            }
+
+            currentFile = file;
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                uploadArea.classList.add('hidden');
+                imagePreviewContainer.classList.remove('hidden');
+                analyzeBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+
+            // Clear previous results
+            resultsSection.classList.add('hidden');
+            currentPrediction = null;
+            currentQuality = null;
+            currentHistograms = null;
+            currentModel = null;
+        }
+
+        function clearImage() {
+            currentFile = null;
+            currentPrediction = null;
+            currentQuality = null;
+            currentHistograms = null;
+            currentModel = null;
+            fileInput.value = '';
+            imagePreview.src = '';
+            uploadArea.classList.remove('hidden');
+            imagePreviewContainer.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            analyzeBtn.disabled = true;
+        }
+
+        async function checkModelStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/model/status`);
+                const data = await response.json();
+
+                if (!data.available) {
+                    showStatus('Model not loaded. Please train the model first.', 'warning');
+                }
+            } catch (error) {
+                showStatus('Backend not running. Please start the API server.', 'error');
+            }
+        }
+
+        async function analyzeImage() {
+            if (!currentFile) return;
+
+            analyzeBtn.disabled = true;
+            resultsSection.classList.remove('hidden');
+
+            // Show loading
+            document.getElementById('predictionContent').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing image...</p>
+                </div>
+            `;
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+
+            try {
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentPrediction = data.prediction;
+                    currentQuality = data.prediction.image_quality;
+                    currentHistograms = data.prediction.histograms;
+
+                    displayPrediction(data.prediction, data.model);
+                    displayScores(data.prediction.scores);
+                    displayQualityMetrics(data.prediction.image_quality);
+                    displayCharts(data.prediction.histograms);
+                    displayHeatmap(data.prediction.image_quality.regional_brightness_heatmap);
+                } else {
+                    showStatus(data.error || 'Prediction failed', 'error');
+                    resultsSection.classList.add('hidden');
+                }
+            } catch (error) {
+                showStatus('Failed to connect to API. Is the backend running?', 'error');
+                resultsSection.classList.add('hidden');
+            }
+
+            analyzeBtn.disabled = false;
+        }
+
+        function displayPrediction(prediction, model) {
+            currentModel = model;
+            const severityClasses = ['severity-0', 'severity-1', 'severity-2', 'severity-3', 'severity-4'];
+
+            document.getElementById('predictionContent').innerHTML = `
+                <div class="prediction-result">
+                    <div class="severity-badge ${severityClasses[prediction.class_id]}">
+                        ${prediction.class_name}
+                    </div>
+                    <div class="confidence-value">${(prediction.confidence * 100).toFixed(1)}%</div>
+                    <p style="color: var(--text-secondary); margin-top: 10px;">Confidence Score</p>
+                    <p style="margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+                        Model: ${model.name} v${model.version}
+                    </p>
+                </div>
+            `;
+        }
+
+        function displayScores(scores) {
+            const classes = ['No DR', 'Mild NPDR', 'Moderate NPDR', 'Severe NPDR', 'Proliferative DR'];
+
+            let html = `<table class="scores-table">
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Score</th>
+                        <th>Probability</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            classes.forEach((className, index) => {
+                const score = scores[className];
+                const percentage = (score * 100).toFixed(1);
+                html += `
+                    <tr>
+                        <td>${className}</td>
+                        <td>${score.toFixed(4)}</td>
+                        <td>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            ${percentage}%
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            document.getElementById('scoresContent').innerHTML = html;
+        }
+
+        function displayQualityMetrics(quality) {
+            document.getElementById('qualityMetrics').innerHTML = `
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">${quality.brightness.toFixed(0)}</div>
+                        <div class="metric-label">Brightness</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">${quality.contrast.toFixed(0)}</div>
+                        <div class="metric-label">Contrast</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">${quality.sharpness.toFixed(0)}</div>
+                        <div class="metric-label">Sharpness</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">${quality.dimensions.width}×${quality.dimensions.height}</div>
+                        <div class="metric-label">Dimensions</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 10px;">RGB Channel Means</h4>
+                    <div class="metric-grid">
+                        <div class="metric-item" style="background: rgba(244, 67, 54, 0.1);">
+                            <div class="metric-value" style="color: #F44336;">${quality.rgb_means.red.toFixed(0)}</div>
+                            <div class="metric-label">Red</div>
+                        </div>
+                        <div class="metric-item" style="background: rgba(76, 175, 80, 0.1);">
+                            <div class="metric-value" style="color: #4CAF50;">${quality.rgb_means.green.toFixed(0)}</div>
+                            <div class="metric-label">Green</div>
+                        </div>
+                        <div class="metric-item" style="background: rgba(33, 150, 243, 0.1);">
+                            <div class="metric-value" style="color: #2196F3;">${quality.rgb_means.blue.toFixed(0)}</div>
+                            <div class="metric-label">Blue</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayCharts(histograms) {
+            // Destroy existing charts
+            if (rgbChart) rgbChart.destroy();
+            if (grayscaleChart) grayscaleChart.destroy();
+
+            const labels = Array.from({length: 32}, (_, i) => i * 8);
+
+            // RGB Chart
+            rgbChart = new Chart(document.getElementById('rgbChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Red',
+                            data: histograms.rgb.red,
+                            borderColor: chartColors.red,
+                            backgroundColor: 'rgba(244, 67, 54, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Green',
+                            data: histograms.rgb.green,
+                            borderColor: chartColors.green,
+                            backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Blue',
+                            data: histograms.rgb.blue,
+                            borderColor: chartColors.blue,
+                            backgroundColor: 'rgba(33, 150, 243, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Grayscale Chart
+            grayscaleChart = new Chart(document.getElementById('grayscaleChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Grayscale',
+                        data: histograms.grayscale,
+                        backgroundColor: chartColors.gray,
+                        borderColor: 'rgba(158, 158, 158, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayHeatmap(heatmap) {
+            // Normalize heatmap values for color
+            const allValues = heatmap.flat();
+            const min = Math.min(...allValues);
+            const max = Math.max(...allValues);
+            const range = max - min || 1;
+
+            let html = '<div class="heatmap-grid">';
+
+            heatmap.forEach((row, i) => {
+                row.forEach((value, j) => {
+                    const normalized = (value - min) / range;
+                    const hue = ((1 - normalized) * 240).toFixed(0); // Blue to red
+                    const bgColor = `hsl(${hue}, 70%, 50%)`;
+                    const textColor = normalized > 0.5 ? '#fff' : '#000';
+
+                    html += `<div class="heatmap-cell" style="background: ${bgColor}; color: ${textColor};">
+                        ${value.toFixed(0)}
+                    </div>`;
+                });
+            });
+
+            html += '</div>';
+            html += '<p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-top: 10px;">3×3 regional brightness (darker = lower brightness)</p>';
+
+            document.getElementById('heatmapContent').innerHTML = html;
+        }
+
+        function showStatus(message, type) {
+            statusContainer.innerHTML = `
+                <div class="status-message status-${type}">
+                    ${message}
+                </div>
+            `;
+
+            setTimeout(() => {
+                statusContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        async function downloadReport() {
+            if (!currentPrediction || !currentFile) {
+                showStatus('Please analyze an image first.', 'error');
+                return;
+            }
+
+            // Create report data
+            const reportData = {
+                prediction: currentPrediction,
+                quality: currentQuality,
+                histograms: currentHistograms,
+                imageSrc: imagePreview.src,
+                model: currentModel
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/generate-report`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(reportData)
+                });
+
+                if (!response.ok) {
+                    const detail = await response.text();
+                    throw new Error(detail || `HTTP ${response.status}`);
+                }
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `RETINOVA_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+                a.remove();
+                showStatus('PDF report downloaded.', 'info');
+            } catch (error) {
+                showStatus(`PDF report generation failed: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

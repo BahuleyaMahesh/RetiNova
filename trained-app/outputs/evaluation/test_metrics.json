@@ -1,0 +1,195 @@
+{
+  "overall": {
+    "accuracy": 0.7189631650750341,
+    "precision_macro": 0.5646084878084878,
+    "recall_macro": 0.5945389158493999,
+    "f1_macro": 0.5635376584389912,
+    "quadratic_kappa": 0.7941576619435667,
+    "roc_auc_macro": 0.9100892890682802,
+    "f1_weighted": 0.7220041676854426
+  },
+  "per_class": {
+    "No DR": {
+      "precision": 0.9173333333333333,
+      "recall": 0.9529085872576177,
+      "f1_score": 0.9347826086956522,
+      "support": 361
+    },
+    "Mild NPDR": {
+      "precision": 0.39090909090909093,
+      "recall": 0.581081081081081,
+      "f1_score": 0.4673913043478261,
+      "support": 74
+    },
+    "Moderate NPDR": {
+      "precision": 0.7863247863247863,
+      "recall": 0.46,
+      "f1_score": 0.580441640378549,
+      "support": 200
+    },
+    "Severe NPDR": {
+      "precision": 0.35185185185185186,
+      "recall": 0.48717948717948717,
+      "f1_score": 0.40860215053763443,
+      "support": 39
+    },
+    "Proliferative DR": {
+      "precision": 0.37662337662337664,
+      "recall": 0.4915254237288136,
+      "f1_score": 0.4264705882352941,
+      "support": 59
+    }
+  },
+  "confusion_matrix": [
+    [
+      344,
+      15,
+      2,
+      0,
+      0
+    ],
+    [
+      17,
+      43,
+      6,
+      1,
+      7
+    ],
+    [
+      12,
+      40,
+      92,
+      26,
+      30
+    ],
+    [
+      1,
+      1,
+      7,
+      19,
+      11
+    ],
+    [
+      1,
+      11,
+      10,
+      8,
+      29
+    ]
+  ],
+  "test_samples": 733,
+  "support": {
+    "No DR": 361,
+    "Mild NPDR": 74,
+    "Moderate NPDR": 200,
+    "Severe NPDR": 39,
+    "Proliferative DR": 59
+  },
+  "confidence_intervals": {
+    "method": "1000 bootstrap resamples of the untouched test split",
+    "seed": 42,
+    "accuracy_95_ci": [
+      0.6875852660300137,
+      0.7530695770804912
+    ],
+    "macro_f1_95_ci": [
+      0.5190632745239204,
+      0.606909369397685
+    ],
+    "quadratic_kappa_95_ci": [
+      0.7594527603195599,
+      0.8271780385189397
+    ]
+  },
+  "calibration": {
+    "ece": 0.04129081023634497,
+    "bins": [
+      {
+        "lower": 0.26666666666666666,
+        "upper": 0.3333333333333333,
+        "count": 16,
+        "accuracy": 0.3125,
+        "confidence": 0.31480637192726135
+      },
+      {
+        "lower": 0.3333333333333333,
+        "upper": 0.4,
+        "count": 37,
+        "accuracy": 0.4594594594594595,
+        "confidence": 0.36972227692604065
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.4666666666666667,
+        "count": 48,
+        "accuracy": 0.4166666666666667,
+        "confidence": 0.43291330337524414
+      },
+      {
+        "lower": 0.4666666666666667,
+        "upper": 0.5333333333333333,
+        "count": 51,
+        "accuracy": 0.5098039215686274,
+        "confidence": 0.5030782222747803
+      },
+      {
+        "lower": 0.5333333333333333,
+        "upper": 0.6,
+        "count": 43,
+        "accuracy": 0.5813953488372093,
+        "confidence": 0.566842257976532
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.6666666666666666,
+        "count": 27,
+        "accuracy": 0.5555555555555556,
+        "confidence": 0.63078373670578
+      },
+      {
+        "lower": 0.6666666666666666,
+        "upper": 0.7333333333333333,
+        "count": 17,
+        "accuracy": 0.7647058823529411,
+        "confidence": 0.7004448175430298
+      },
+      {
+        "lower": 0.7333333333333333,
+        "upper": 0.8,
+        "count": 21,
+        "accuracy": 0.6666666666666666,
+        "confidence": 0.7651095390319824
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.8666666666666667,
+        "count": 30,
+        "accuracy": 0.6,
+        "confidence": 0.8309463262557983
+      },
+      {
+        "lower": 0.8666666666666667,
+        "upper": 0.9333333333333333,
+        "count": 26,
+        "accuracy": 0.8076923076923077,
+        "confidence": 0.9049837589263916
+      },
+      {
+        "lower": 0.9333333333333333,
+        "upper": 1.0,
+        "count": 270,
+        "accuracy": 1.0,
+        "confidence": 0.9835491180419922
+      }
+    ],
+    "temperature": 0.669362485408783,
+    "method": "Temperature scaling fitted only on validation logits; ECE on validation data"
+  },
+  "per_class_auc": {
+    "No DR": 0.9872591070205224,
+    "Mild NPDR": 0.8591436656687036,
+    "Moderate NPDR": 0.9124484052532834,
+    "Severe NPDR": 0.9206753860932535,
+    "Proliferative DR": 0.8709198813056381
+  }
+}
